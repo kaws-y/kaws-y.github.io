@@ -1,7 +1,6 @@
 # Site settings
 title: kaws-y‘s Wonderland
 SEOTitle: if miracle had a sound
-header-img: img/bg-gif1.gif
 email: kaws-y@gmail.com
 description: "未来已经来临，只是尚未流行"
 keyword: "Java,Ts,Solidity,大数据，区块链"
@@ -34,7 +33,7 @@ permalink: pretty
 paginate: 10
 # 注意：docs/架构师知识库 下的 .md 需要原样发布（由 1-resources.html 直链），
 # 因此不能排除整个 docs 目录，仅排除体积大且无需发布的原始资料与提取文本。
-exclude: ["less","node_modules","Gruntfile.js","package.json","README.md","docs/架构师知识库/wiki"]
+exclude: ["node_modules","vendor","README.md","docs/架构师知识库/wiki",".workbuddy",".idea",".github","scripts",".markdownlint-cli2.jsonc","tools"]
 anchorjs: true                          # if you want to customize anchor. check out line:181 of `post.html`
 
 
@@ -43,7 +42,16 @@ anchorjs: true                          # if you want to customize anchor. check
 # NOTE: since Jekyll 3.5 the key is `plugins`, not `gems`.
 # Jekyll 4.x ignores `gems` entirely, which stops jekyll-paginate from loading
 # and makes `paginator.posts` empty (blank homepage).
-plugins: [jekyll-paginate]
+plugins: [jekyll-paginate, jekyll-sitemap]
+
+# jekyll-sitemap: keep utility pages and raw downloads out of the sitemap
+defaults:
+  - scope: { path: "files" }
+    values: { sitemap: false }
+  - scope: { path: "404.html" }
+    values: { sitemap: false }
+  - scope: { path: "offline.html" }
+    values: { sitemap: false }
 
 
 

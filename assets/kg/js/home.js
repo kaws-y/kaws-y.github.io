@@ -30,7 +30,7 @@
           var importer;
           try { importer = new Function('u', 'return import(u)'); } catch (e) { return; }
           importer(url).then(function (mod) {
-            mod.mount(host, { theme: KG.theme(), reduceMotion: KG.reduceMotion, lite: small });
+            mod.mount(host, { reduceMotion: KG.reduceMotion, lite: small });
             requestAnimationFrame(function () { requestAnimationFrame(function () { host.classList.add('is-live'); }); });
           }).catch(function () { /* keep the CSS fallback scene */ });
         };

@@ -1,0 +1,11 @@
+---
+layout: null
+permalink: /robots.txt
+sitemap: false
+---
+User-agent: *
+Allow: /
+Disallow: /offline.html
+Disallow: /search-content.json
+
+Sitemap: {{ "/sitemap.xml" | absolute_url }}

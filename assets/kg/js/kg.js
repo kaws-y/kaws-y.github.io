@@ -63,17 +63,10 @@
 
   KG.$ = $; KG.$$ = $$; KG.esc = esc; KG.key = key; KG.store = store; KG.toast = toast; KG.emit = emit;
 
-  /* ----------------------------------------------- theme (dark-only, fixed) */
-  function applyTheme() {
-    root.setAttribute('data-theme', 'dark');
-    var meta = $('[data-kg-theme-color]');
-    if (meta) meta.setAttribute('content', '#0D1219');
-    emit('kg:theme', { theme: 'dark' });
-  }
+  /* ------------------------------------------- theme (dark-only, fixed) */
   KG.theme = function () { return 'dark'; };
 
-  function initTheme() {
-    applyTheme();
+  function initSync() {
     window.addEventListener('storage', function (e) {
       if (e.key === 'kg:favs' || e.key === 'kg:recent' || e.key === 'kg:progress') refreshLocal();
     });
@@ -91,6 +84,7 @@
     if (toggle) toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!nav.classList.contains('is-open')); });
     doc.addEventListener('click', function (e) { if (!e.target.closest('[data-kg-menu]')) setOpen(false); });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    initDropdowns(nav);
 
     // Auto-hide while reading downwards, reveal on any upward scroll.
     var lastY = window.pageYOffset, ticking = false;
@@ -109,6 +103,33 @@
     }, { passive: true });
     if (totop) totop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* Desktop "更多" menus: click / keyboard disclosure; on mobile the items render inline. */
+  function initDropdowns(nav) {
+    $$('[data-kg-dd]', nav).forEach(function (dd) {
+      var btn = $('button', dd);
+      var items = function () { return $$('a', dd); };
+      function set(open, focusFirst) {
+        dd.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        if (open && focusFirst) { var a = items()[0]; if (a) a.focus(); }
+      }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); set(!dd.classList.contains('is-open')); });
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); set(true, true); }
+      });
+      dd.addEventListener('keydown', function (e) {
+        var list = items(), i = list.indexOf(doc.activeElement);
+        if (e.key === 'Escape' && dd.classList.contains('is-open')) { e.stopPropagation(); set(false); btn.focus(); }
+        else if (i > -1 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus();
+        }
+      });
+      dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) set(false); });
+      doc.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
     });
   }
 
@@ -264,18 +285,23 @@
   }
 
   /* ----------------------------------------------------------------- search */
-  var search = { data: null, loading: null, module: '', active: -1, hits: [], lastFocus: null };
+  // Two-stage index: search.json (titles, tags, short excerpt) loads first and answers
+  // instantly; search-content.json (full text) is fetched only once a query is typed.
+  var search = { data: null, loading: null, full: false, fullLoading: null, module: '', active: -1, hits: [], lastFocus: null };
 
+  function fetchJson(url) {
+    return fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
   function loadIndex() {
     if (search.data) return Promise.resolve(search.data);
     if (search.loading) return search.loading;
-    search.loading = fetch(KG.index, { credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    search.loading = fetchJson(KG.index)
       .then(function (list) {
         list.forEach(function (d) {
           d._t = (d.t || '').toLowerCase();
           d._s = ((d.s || '') + ' ' + (d.g || []).join(' ') + ' ' + (d.k || '')).toLowerCase();
-          d._c = (d.c || '').toLowerCase();
+          d._c = (d.x || '').toLowerCase();
         });
         search.data = list;
         return list;
@@ -283,7 +309,34 @@
       .catch(function (err) { search.loading = null; throw err; });
     return search.loading;
   }
+  function loadContent() {
+    if (search.full) return Promise.resolve(search.data);
+    if (search.fullLoading) return search.fullLoading;
+    search.fullLoading = Promise.all([loadIndex(), fetchJson(KG.content)])
+      .then(function (res) {
+        var list = res[0], map = res[1] || {};
+        list.forEach(function (d) {
+          if (typeof map[d.u] === 'string') { d.c = map[d.u]; d._c = d.c.toLowerCase(); }
+        });
+        search.full = true;
+        return list;
+      })
+      .catch(function (err) { search.fullLoading = null; throw err; });
+    return search.fullLoading;
+  }
   KG.loadIndex = loadIndex;
+  KG.loadContent = loadContent;
+  // Runs `q` against the light index, then again once full text is available.
+  // `cb(result, complete)` may therefore fire twice; callers should re-render each time.
+  KG.searchProgressive = function (q, module, cb) {
+    var p = loadIndex().then(function (list) {
+      var light = query(list, q, module);
+      if (search.full) { cb(light, true); return; }
+      cb(light, false);
+      return loadContent().then(function (all) { cb(query(all, q, module), true); }, function () { cb(light, true); });
+    });
+    return p;
+  };
 
   function tokenize(q) {
     return q.toLowerCase().split(/[\s,，、;；]+/).filter(Boolean).slice(0, 6);
@@ -295,7 +348,7 @@
     return out.replace(re, '<mark>$1</mark>');
   }
   function snippet(d, tokens) {
-    var c = d.c || '';
+    var c = d.c || d.x || '';
     var pos = -1;
     for (var i = 0; i < tokens.length && pos < 0; i++) pos = d._c.indexOf(tokens[i]);
     if (pos < 0) return highlight(c.slice(0, 110), tokens);
@@ -363,11 +416,15 @@
         return;
       }
       status.textContent = '正在加载索引…';
-      loadIndex().then(function (list) {
+      var keepActive = false;
+      KG.searchProgressive(q, search.module, function (res, complete) {
         if (input.value.trim() !== q) return;
-        var res = query(list, q, search.module);
         search.tokens = res.tokens;
-        status.textContent = res.hits.length ? '找到 ' + res.hits.length + (res.hits.length === 40 ? '+' : '') + ' 条结果' : '没有找到与「' + q + '」相关的内容，换个关键词试试';
+        var more = res.hits.length === 40 ? '+' : '';
+        status.textContent = res.hits.length
+          ? '找到 ' + res.hits.length + more + ' 条结果' + (complete ? '' : '，正在检索全文…')
+          : (complete ? '没有找到与「' + q + '」相关的内容，换个关键词试试' : '正在检索全文…');
+        var prev = keepActive ? search.active : 0;
         results.innerHTML = res.hits.map(function (h) {
           var d = h.d;
           return '<li class="kg-hit" role="option" style="--hue:' + (d.h || 218) + '"><a href="' + esc(d.u) + '">' +
@@ -375,7 +432,8 @@
             '<span class="kg-hit__meta kg-dot-label">' + esc(d.k || d.n || '') + '</span></span>' +
             '<span class="kg-hit__snippet">' + snippet(d, res.tokens) + '</span></a></li>';
         }).join('');
-        setActive(0);
+        setActive(Math.max(0, prev));
+        keepActive = true;
       }).catch(function () {
         status.textContent = '搜索索引加载失败，请检查网络后重试';
         results.innerHTML = '';
@@ -454,7 +512,7 @@
 
   /* ------------------------------------------------------------------- boot */
   function boot() {
-    initTheme();
+    initSync();
     initNav();
     initSurface();
     initLocal();

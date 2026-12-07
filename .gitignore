@@ -33,3 +33,11 @@ Temporary Items
 
 # debug file
 _site
+# Jekyll / tooling
+_site*/
+.jekyll-cache/
+.sass-cache/
+node_modules/
+.idea/
+vendor/
+.bundle/

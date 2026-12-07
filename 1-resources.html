@@ -3,91 +3,77 @@ layout: page
 title: "Resources"
 heading: 资料索引
 kicker: Resources
-description: "学习 超级简单"
-header-img: "img/gif-25.gif"
+nav: resources
+description: "学习资料汇总，持续更新中。"
 ---
+<div class="kg-prose">
 
-<!-- Language Selector -->
-<!-- <select class="sel-lang" onchange="onLanChange(this.options[this.options.selectedIndex].value)">
-    <option value="0" selected> 中文 Chinese </option>
-    <option value="1"> 英文 English </option>
-</select> -->
+    <h2 id="handbook">技术手册</h2>
 
-<!-- Chinese Version -->
-<div class="zh post-container kg-prose">
-
-    <!-- copied from markdown -->
-    <blockquote>
-        <p></p>
-    </blockquote>
-
-    <p>这里是相关学习资料（持续更新中，请常来看看）。</p>
-
-    <p></p>
-
-    <h3 id="toc_0">技术手册类</h3>
-
-    <h4>前端类</h4>
+    <h4>前端</h4>
     <ul>
-        <li><a href="{{site.baseurl}}/2021/11/26/回溯前端之路">回溯前端之路-指引篇</a></li>
+        <li><a href="{{ '/2021/11/26/回溯前端之路' | relative_url }}">回溯前端之路 · 指引篇</a></li>
     </ul>
 
-    <h4>后端类</h4>
+    <h4>后端</h4>
     <ul>
-        <li><a href="{{site.baseurl}}/2021/08/29/Java重生">后端进阶之路-指引篇</a></li>
+        <li><a href="{{ '/2021/08/29/Java重生' | relative_url }}">后端进阶之路 · 指引篇</a></li>
     </ul>
 
     <h4>区块链</h4>
     <ul>
-        <li><a href="{{site.baseurl}}/2022/01/25/区块链">区块链简介</a></li>
-        <li><a href="{{site.baseurl}}/2021/07/26/区块链概述">区块链概述</a></li>
-        <li><a href="{{site.baseurl}}/2019/09/22/三叶语详解语音">比特币详解（一）</a></li>
-        <li>比特币详解（二）</li>
-        <li>比特币详解（三）</li>
+        <li><a href="{{ '/2022/01/25/区块链' | relative_url }}">区块链简介</a></li>
+        <li><a href="{{ '/2021/07/26/区块链概述' | relative_url }}">区块链概述</a></li>
+        <li>比特币详解（一～三）<span class="kg-pill kg-pill--soft">待更新</span></li>
     </ul>
 
-    <h4>架构备考</h4>
-    <p>软考高级「系统架构设计师」备考体系，按建议顺序：<b>系统架构设计 → 软件工程 → 需求工程 → 系统分析与设计 → 数据库设计</b>，再补计算机基础与考前突击项。</p>
+    <h4>人工智能</h4>
+    <ul>
+        <li><a href="{{ '/2021/07/29/联邦学习' | relative_url }}">联邦学习</a></li>
+    </ul>
 
-    <p style="margin-bottom:6px;"><b>核心主线（案例 + 论文高频）</b></p>
+    <h2 id="ruankao">架构备考</h2>
+    <p>软考高级「系统架构设计师」备考体系，建议顺序：<strong>系统架构设计 → 软件工程 → 需求工程 → 系统分析与设计 → 数据库设计</strong>，再补计算机基础与考前突击项。完整路线见 <a href="{{ '/ruankao/' | relative_url }}">软考架构</a> 模块。</p>
+
+    <p class="kg-sub">核心主线（案例 + 论文高频）</p>
     <ol>
-        <li><a href="{{site.baseurl}}/2026/07/20/系统架构设计">系统架构设计</a><span style="display:inline-block;margin-left:8px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#e74c3c;border-radius:10px;vertical-align:middle;">最重要</span><span style="display:inline-block;margin-left:6px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#e67e22;border-radius:10px;vertical-align:middle;">必须掌握</span><br><small>架构风格、质量属性与 ATAM 评估、ABSD、DSSA、层次架构与反模式</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/软件工程">软件工程</a><span style="display:inline-block;margin-left:8px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#e67e22;border-radius:10px;vertical-align:middle;">必须掌握</span><br><small>生命周期模型、需求工程、系统设计、软件测试、运行维护、项目管理（合并为一章）</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/需求工程">需求工程</a> <span style="display:inline-block;margin-left:6px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#f1c40f;border-radius:10px;vertical-align:middle;">重点</span><br><small>需求获取与分析、需求定义与验证、需求管理</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/系统分析与设计">系统分析与设计</a> <span style="display:inline-block;margin-left:6px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#f1c40f;border-radius:10px;vertical-align:middle;">重点</span><br><small>结构化方法、UML、设计模式、设计原则</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/数据库设计">数据库设计</a><span style="display:inline-block;margin-left:8px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#f1c40f;border-radius:10px;vertical-align:middle;">重点</span><br><small>关系理论与规范化、事务并发、分布式与数据仓库、分布式事务</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/软件可靠性">软件可靠性</a> <span style="display:inline-block;margin-left:6px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#f1c40f;border-radius:10px;vertical-align:middle;">重点</span><br><small>可靠性指标、串并联模型、容错设计、可靠性测试（计算题常客）</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/软件测试">软件测试</a>、<a href="{{site.baseurl}}/2026/07/20/项目管理">项目管理</a> <span style="display:inline-block;margin-left:6px;padding:1px 8px;font-size:12px;line-height:1.6;color:#fff;background-color:#f1c40f;border-radius:10px;vertical-align:middle;">重点</span><br><small>黑盒白盒与覆盖准则、十大知识领域、关键路径与挣值分析</small></li>
+        <li><a href="{{ '/2026/07/20/系统架构设计' | relative_url }}">系统架构设计</a><span class="kg-pill kg-pill--hot">最重要</span><span class="kg-pill kg-pill--must">必须掌握</span><small>架构风格、质量属性与 ATAM 评估、ABSD、DSSA、层次架构与反模式</small></li>
+        <li><a href="{{ '/2026/07/20/软件工程' | relative_url }}">软件工程</a><span class="kg-pill kg-pill--must">必须掌握</span><small>生命周期模型、需求工程、系统设计、软件测试、运行维护、项目管理</small></li>
+        <li><a href="{{ '/2026/07/20/需求工程' | relative_url }}">需求工程</a><span class="kg-pill kg-pill--key">重点</span><small>需求获取与分析、需求定义与验证、需求管理</small></li>
+        <li><a href="{{ '/2026/07/20/系统分析与设计' | relative_url }}">系统分析与设计</a><span class="kg-pill kg-pill--key">重点</span><small>结构化方法、UML、设计模式、设计原则</small></li>
+        <li><a href="{{ '/2026/07/20/数据库设计' | relative_url }}">数据库设计</a><span class="kg-pill kg-pill--key">重点</span><small>关系理论与规范化、事务并发、分布式与数据仓库、分布式事务</small></li>
+        <li><a href="{{ '/2026/07/20/软件可靠性' | relative_url }}">软件可靠性</a><span class="kg-pill kg-pill--key">重点</span><small>可靠性指标、串并联模型、容错设计、可靠性测试（计算题常客）</small></li>
+        <li><a href="{{ '/2026/07/20/软件测试' | relative_url }}">软件测试</a>、<a href="{{ '/2026/07/20/项目管理' | relative_url }}">项目管理</a><span class="kg-pill kg-pill--key">重点</span><small>黑盒白盒与覆盖准则、十大知识领域、关键路径与挣值分析</small></li>
     </ol>
 
-    <p style="margin-bottom:6px;"><b>计算机基础（综合知识客观题）</b></p>
-    <ul style="margin-top:0;">
-        <li><a href="{{site.baseurl}}/2026/07/20/计算机系统">计算机系统</a><br><small>数据表示、存储层次、RAID、流水线、性能评价</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/操作系统">操作系统</a><br><small>进程与 PV 操作、死锁、存储管理、文件与磁盘调度</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/计算机网络">计算机网络</a><br><small>体系结构、IP 与子网划分、TCP、应用层协议</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/信息安全技术">信息安全技术</a><br><small>密码学、PKI、认证授权、等级保护、攻防</small></li>
+    <p class="kg-sub">计算机基础（综合知识客观题）</p>
+    <ul>
+        <li><a href="{{ '/2026/07/20/计算机系统' | relative_url }}">计算机系统</a><small>数据表示、存储层次、RAID、流水线、性能评价</small></li>
+        <li><a href="{{ '/2026/07/20/操作系统' | relative_url }}">操作系统</a><small>进程与 PV 操作、死锁、存储管理、文件与磁盘调度</small></li>
+        <li><a href="{{ '/2026/07/20/计算机网络' | relative_url }}">计算机网络</a><small>体系结构、IP 与子网划分、TCP、应用层协议</small></li>
+        <li><a href="{{ '/2026/07/20/信息安全技术' | relative_url }}">信息安全技术</a><small>密码学、PKI、认证授权、等级保护、攻防</small></li>
     </ul>
 
-    <p style="margin-bottom:6px;"><b>考前突击（低投入高性价比）</b></p>
-    <ul style="margin-top:0;">
-        <li><a href="{{site.baseurl}}/2026/07/20/法律法规">法律法规</a><br><small>著作权、专利、商标、保护期限、标准化、招投标</small></li>
-        <li><a href="{{site.baseurl}}/2026/07/20/系统运行与维护">系统运行与维护</a><br><small>维护类型、再工程、系统转换与备份、IT 服务管理</small></li>
+    <p class="kg-sub">考前突击（低投入高性价比）</p>
+    <ul>
+        <li><a href="{{ '/2026/07/20/法律法规' | relative_url }}">法律法规</a><small>著作权、专利、商标、保护期限、标准化、招投标</small></li>
+        <li><a href="{{ '/2026/07/20/系统运行与维护' | relative_url }}">系统运行与维护</a><small>维护类型、再工程、系统转换与备份、IT 服务管理</small></li>
     </ul>
 
-    <p style="margin-bottom:6px;"><b>案例实战技术栈（<a href="{% link docs/架构师知识库/案例专题/README.md %}">案例专题</a>）</b></p>
-    <ul style="margin-top:0;">
-        <li><a href="{% link docs/架构师知识库/案例专题/01-云原生与容器.md %}">云原生与容器</a><br><small>云原生原则与架构模式、容器 vs 虚拟机、Kubernetes</small></li>
-        <li><a href="{% link docs/架构师知识库/案例专题/02-SOA与微服务.md %}">SOA 与微服务</a><br><small>UDDI/WSDL/SOAP、REST、ESB、SpringCloud 技术栈</small></li>
-        <li><a href="{% link docs/架构师知识库/案例专题/03-大数据架构.md %}">大数据架构</a><br><small>批处理 vs 流处理、Lambda 与 Kappa、IOTA</small></li>
-        <li><a href="{% link docs/架构师知识库/案例专题/04-领域驱动设计.md %}">领域驱动设计</a><br><small>子域、限界上下文、防腐层、聚合、领域事件</small></li>
-        <li><a href="{% link docs/架构师知识库/案例专题/05-缓存搜索与文档库.md %}">缓存、搜索与文档数据库</a><br><small>Redis、Elasticsearch、MongoDB</small></li>
-        <li><a href="{% link docs/架构师知识库/案例专题/06-大模型应用.md %}">大模型应用</a><br><small>RAG、MCP、Agent、ReAct</small></li>
-        <li><a href="{% link docs/架构师知识库/案例专题/07-锁与消息队列.md %}">锁机制与消息队列</a><br><small>乐观/悲观锁、MQ 生产问题、秒杀架构</small></li>
+    <p class="kg-sub">案例实战技术栈（<a href="{% link docs/架构师知识库/案例专题/README.md %}">案例专题</a>）</p>
+    <ul>
+        <li><a href="{% link docs/架构师知识库/案例专题/01-云原生与容器.md %}">云原生与容器</a><small>云原生原则与架构模式、容器 vs 虚拟机、Kubernetes</small></li>
+        <li><a href="{% link docs/架构师知识库/案例专题/02-SOA与微服务.md %}">SOA 与微服务</a><small>UDDI/WSDL/SOAP、REST、ESB、SpringCloud 技术栈</small></li>
+        <li><a href="{% link docs/架构师知识库/案例专题/03-大数据架构.md %}">大数据架构</a><small>批处理 vs 流处理、Lambda 与 Kappa、IOTA</small></li>
+        <li><a href="{% link docs/架构师知识库/案例专题/04-领域驱动设计.md %}">领域驱动设计</a><small>子域、限界上下文、防腐层、聚合、领域事件</small></li>
+        <li><a href="{% link docs/架构师知识库/案例专题/05-缓存搜索与文档库.md %}">缓存、搜索与文档数据库</a><small>Redis、Elasticsearch、MongoDB</small></li>
+        <li><a href="{% link docs/架构师知识库/案例专题/06-大模型应用.md %}">大模型应用</a><small>RAG、MCP、Agent、ReAct</small></li>
+        <li><a href="{% link docs/架构师知识库/案例专题/07-锁与消息队列.md %}">锁机制与消息队列</a><small>乐观/悲观锁、MQ 生产问题、秒杀架构</small></li>
     </ul>
 
-    <p style="margin-bottom:6px;"><b>知识库源文件（14 章 Markdown + 案例专题，与博客正文同步）</b></p>
-    <ul style="margin-top:0;">
-        <li><a href="{% link docs/架构师知识库/README.md %}">章节索引与使用建议</a><br><small>14 章核心内容、备考优先级、三轮复习顺序、各章统一结构</small></li>
+    <p class="kg-sub">知识库源文件（14 章 Markdown + 案例专题）</p>
+    <ul>
+        <li><a href="{% link docs/架构师知识库/README.md %}">章节索引与使用建议</a><small>14 章核心内容、备考优先级、三轮复习顺序、各章统一结构</small></li>
         <li><a href="{% link docs/架构师知识库/01-软件工程.md %}">第 1 章 软件工程</a></li>
         <li><a href="{% link docs/架构师知识库/02-需求工程.md %}">第 2 章 需求工程</a></li>
         <li><a href="{% link docs/架构师知识库/03-系统分析与设计.md %}">第 3 章 系统分析与设计</a></li>
@@ -104,115 +90,24 @@ header-img: "img/gif-25.gif"
         <li><a href="{% link docs/架构师知识库/14-系统可靠性.md %}">第 14 章 系统可靠性</a></li>
     </ul>
 
-    <h4>人工智能</h4>
+    <h2 id="tutorials">教程</h2>
     <ul>
-        <li><a href="{{site.baseurl}}/2021/07/29/联邦学习">人工智能</a></li>
+        <li>图解 CSS3：核心技术与案例实战（<a href="{{ '/files/图解css3：核心技术与案例实战.pdf' | relative_url }}">中文 PDF</a>）</li>
+        <li>阅读材料、Memrise 教程<span class="kg-pill kg-pill--soft">待更新</span></li>
     </ul>
 
-    <h3 id="toc_1">教程类</h3>
-
+    <h2 id="reports">报告</h2>
     <ul>
-        <li>图解css3：核心技术与案例实战（<a href="{{site.baseurl}}/files/图解css3：核心技术与案例实战.pdf">中文</a>，English）</li>
-        <li>阅读材料</li>
-        <li>Memrise教程</li>
+        <li><a href="http://www.caict.ac.cn/english/research/whitepapers/202101/P020210127494158921362.pdf" rel="noopener">信通院区块链白皮书 2020</a></li>
+        <li><a href="https://www.ccvalue.cn/article/1212991.html" rel="noopener">隐私计算与区块链技术融合研究报告 2021</a></li>
     </ul>
 
-    <h3 id="toc_2">报告类</h3>
-
+    <h2 id="sites">网站</h2>
     <ul>
-        <li><a href="http://www.caict.ac.cn/english/research/whitepapers/202101/P020210127494158921362.pdf">信通院区块链白皮书2020</a></li>
-        <li><a href="https://www.ccvalue.cn/article/1212991.html">隐私计算与区块链技术融合研究报告2021</a></li>
+        <li>比特币白皮书（中文）：<a href="https://bitcoin.org/files/bitcoin-paper/bitcoin_zh_cn.pdf" rel="noopener">比特币：一种点对点电子货币系统</a></li>
+        <li>精通以太坊：<a href="https://github.com/inoutcode/ethereum_book" rel="noopener">以太坊 Ethereum</a></li>
+        <li>区块链核心技术演进之路：<a href="https://www.8btc.com/article/107395" rel="noopener">算法篇</a></li>
     </ul>
 
-    <h3 id="toc_3">网站类</h3>
-
-    <ul>
-        <li>比特币白皮书（中文）：<a href="https://bitcoin.org/files/bitcoin-paper/bitcoin_zh_cn.pdf">比特币：一种点对点电子货币系统</a></li>
-        <li>精通以太坊：<a href="https://github.com/inoutcode/ethereum_book">以太坊 Ethereum</a></li>
-        <li>区块链核心技术演进之路：<a href="https://www.8btc.com/article/107395">算法篇</a></li>
-    </ul>
-
-    <hr>
-
-    <small>
-        <font color="a0a9a9">
-            <b>特别说明：</b>
-            <ul>
-                <li>相关资料还在完善中，敬请理解。</li>
-                <li>若不同文件存在不一致的地方，请咨询作者。</li>
-            </ul>
-        </font>
-    </small>
-
+    <p class="kg-note">相关资料还在完善中；若不同文件存在不一致之处，以知识库最新版本为准，或联系作者。</p>
 </div>
-
-<!-- English Version -->
-<!-- <div class="en post-container">
-    <blockquote><p>Yet another iOS Developer. <br>
-    Yet another Life-long Student.</p></blockquote>
-
-    <p>Hi, I am <strong>Baiying Qiu</strong>，you can call me <strong>BY</strong>. I am an iOS software engineer and currently working in Xiamen</p>
-
-    <p>This is my personal blog, through making Github Pages and Jekyll.My GitHub  👉 <a href="http://github.com/qiubaiying">Github·BY</a>.</p>
-
-    <p>I am a sports enthusiast, I like fitness, running and boxing.</p>
-
-    <h5>Talks</h5>
-
-    <ul>
-    <li><a href="https://github.com">GitHub</a></li>
-    <li><a href="http://jekyll.com.cn/">jekyll</a></li>
-    <li><a href="https://pages.github.com/">GitHub Pages</a></li>
-    <li><a href="https://qiubaiying.github.io">BY</a></li>
-    </ul>
-</div> -->
-
-<!-- Gitalk 评论 start -->
-{% if site.gitalk.enable %}
-<!-- Gitalk link -->
-<link rel="stylesheet" href="https://unpkg.com/gitalk/dist/gitalk.css">
-<script src="https://unpkg.com/gitalk@latest/dist/gitalk.min.js"></script>
-
-<div id="gitalk-container"></div>
-<script type="text/javascript">
-    var gitalk = new Gitalk({
-        clientID: '{{site.gitalk.clientID}}',
-        clientSecret: '{{site.gitalk.clientSecret}}',
-        repo: '{{site.gitalk.repo}}',
-        owner: '{{site.gitalk.owner}}',
-        admin: ['{{site.gitalk.admin}}'],
-        distractionFreeMode: '{{site.gitalk.distractionFreeMode}}',
-        id: 'resources',
-    });
-    gitalk.render('gitalk-container');
-</script>
-{% endif %}
-<!-- Gitalk end -->
-
-<!-- disqus 评论框 start -->
-{% if site.disqus.enable %}
-
-<div class="comment">
-    <div id="disqus_thread" class="disqus-thread">
-    </div>
-</div>
-<!-- disqus 评论框 end -->
-
-<!-- disqus 公共JS代码 start (一个网页只需插入一次) -->
-<script type="text/javascript">
-    /* * * CONFIGURATION VARIABLES * * */
-    var disqus_shortname = "{{site.disqus.username}}";
-    var disqus_identifier = "{{site.disqus.username}}/{{page.url}}";
-    var disqus_url = "{{site.url}}{{page.url}}";
-
-    (function() {
-        var dsq = document.createElement('script');
-        dsq.type = 'text/javascript';
-        dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<!-- disqus 公共JS代码 end -->
-{% endif %}
-

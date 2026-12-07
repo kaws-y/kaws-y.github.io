@@ -1,15 +1,9 @@
-/* Knowledge Garden · light spatial scene for the home hero (Three.js, loaded on demand) */
+/* Knowledge Garden · dark spatial scene for the home hero (Three.js, loaded on demand) */
 import * as THREE from '../vendor/three.module.min.js';
 
 const PALETTE = {
-  light: {
-    pearl: 0xe4ecfb, slab: 0xffffff, ring: 0x9fb6e6, violet: 0xb9aef0, peach: 0xffd3ba, teal: 0xa9dde6,
-    particle: 0x8fa9dc, particleOpacity: 0.7, exposure: 1.02, env: 1.0, key: 1.7, fill: 0.95, slabOpacity: 0.34
-  },
-  dark: {
-    pearl: 0x5d76b4, slab: 0x9db4e8, ring: 0x6f8fd0, violet: 0x7868c4, peach: 0xb9806a, teal: 0x4f9aa8,
-    particle: 0xbcd0ff, particleOpacity: 0.85, exposure: 0.9, env: 0.5, key: 1.1, fill: 0.35, slabOpacity: 0.16
-  }
+  pearl: 0x5d76b4, slab: 0x9db4e8, ring: 0x6f8fd0, violet: 0x7868c4, peach: 0xb9806a, teal: 0x4f9aa8,
+  particle: 0xbcd0ff, particleOpacity: 0.85, exposure: 0.9, env: 0.5, key: 1.1, fill: 0.35, slabOpacity: 0.16
 };
 
 function gradientTexture(stops, w, h) {
@@ -160,8 +154,8 @@ export function mount(host, options = {}) {
   const particles = new THREE.Points(pGeo, pMat);
   rig.add(particles);
 
-  function applyTheme(theme) {
-    const p = PALETTE[theme === 'dark' ? 'dark' : 'light'];
+  function applyPalette() {
+    const p = PALETTE;
     mats.pearl.color.setHex(p.pearl);
     mats.slab.color.setHex(p.slab); mats.slab.opacity = p.slabOpacity;
     mats.ring.color.setHex(p.ring);
@@ -260,8 +254,6 @@ export function mount(host, options = {}) {
   if (io) io.observe(host);
   const onVis = () => setRunning(true);
   document.addEventListener('visibilitychange', onVis);
-  const onTheme = (e) => applyTheme(e.detail.theme);
-  document.addEventListener('kg:theme', onTheme);
 
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -275,7 +267,7 @@ export function mount(host, options = {}) {
   });
 
   layout();
-  applyTheme(options.theme);
+  applyPalette();
   setRunning(true);
   requestRender();
 
@@ -287,7 +279,6 @@ export function mount(host, options = {}) {
       if (io) io.disconnect();
       window.removeEventListener('pointermove', onPointer);
       document.removeEventListener('visibilitychange', onVis);
-      document.removeEventListener('kg:theme', onTheme);
       renderer.dispose();
       renderer.domElement.remove();
     }

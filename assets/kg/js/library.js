@@ -107,9 +107,8 @@
       if (!state.q.trim()) { indexHits = null; apply(); return; }
       var q = state.q;
       apply();
-      KG.loadIndex().then(function (data) {
+      KG.searchProgressive(q, '', function (res) {
         if (q !== state.q) return;
-        var res = KG.query(data, q, '');
         indexHits = {};
         res.hits.forEach(function (h) { indexHits[KG.key(h.d.u)] = h.score; });
         apply();

@@ -108,6 +108,11 @@ layout: default
                 {%- assign _note = site.posts | where: "slug", page.note | first -%}
                 {%- if _note %}<a class="kg-btn kg-btn--ghost kg-btn--sm" href="{{ _note.url | relative_url }}">{% include kg/icon.html name="file" %}精讲笔记</a>{% endif %}
                 {%- endif %}
+                {%- if page.layout == "doc" %}
+                {%- for _qf in site.data.ruankao_quiz %}{% if _qf[1].doc == page.path %}
+                <a class="kg-btn kg-btn--ghost kg-btn--sm" href="{{ '/ruankao/quiz/' | relative_url }}?ch={{ _qf[1].chapter }}">{% include kg/icon.html name="quiz" %}本章练习 · {{ _qf[1].questions.size }} 题</a>
+                {%- endif %}{% endfor %}
+                {%- endif %}
                 <button class="kg-btn kg-btn--ghost kg-btn--sm kg-reader__resume" type="button" data-kg-resume hidden>{% include kg/icon.html name="clock" %}<span>继续上次阅读</span></button>
             </div>
         </header>
@@ -132,7 +137,7 @@ layout: default
                 <div id="gitalk-container" data-kg-gitalk
                      data-client-id="{{ site.gitalk.clientID }}" data-client-secret="{{ site.gitalk.clientSecret }}"
                      data-repo="{{ site.gitalk.repo }}" data-owner="{{ site.gitalk.owner }}" data-admin="{{ site.gitalk.admin }}"
-                     data-distraction-free="{{ site.gitalk.distractionFreeMode }}" data-md5="{{ '/js/md5.min.js' | relative_url }}">
+                     data-distraction-free="{{ site.gitalk.distractionFreeMode }}" data-md5="{{ '/assets/kg/vendor/md5.min.js' | relative_url }}">
                     <p class="kg-muted">评论将在滚动到此处时加载…</p>
                 </div>
             </section>

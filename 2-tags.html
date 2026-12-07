@@ -1,5 +1,5 @@
 ---
-title: Blog
+title: 标签
 heading: 标签
 kicker: Tags
 layout: default
@@ -21,8 +21,8 @@ description: keep hungry keep foolish
     </div>
 
     {%- for tag in site.tags %}
-    <section class="kg-taggroup one-tag-list" id="{{ tag[0] }}">
-        <h2 class="kg-h2"><span class="tag-text">{{ tag[0] }}</span><small>{{ tag[1].size }} 篇 · <a class="kg-link" href="{{ '/library/' | relative_url }}?tag={{ tag[0] | url_encode }}">在文库中筛选</a></small></h2>
+    <section class="kg-taggroup" id="{{ tag[0] }}">
+        <h2 class="kg-h2"><span>{{ tag[0] }}</span><small>{{ tag[1].size }} 篇 · <a class="kg-link" href="{{ '/library/' | relative_url }}?tag={{ tag[0] | url_encode }}">在文库中筛选</a></small></h2>
         <ol class="kg-entries">
             {%- for post in tag[1] %}{% if post.layout == "post" %}
             {%- include kg/entry.html doc=post -%}

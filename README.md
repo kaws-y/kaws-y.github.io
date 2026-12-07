@@ -1,278 +1,277 @@
-# kaws-y.github.io — 个人博客与系统架构师知识库
+# kaws-y.github.io — 知识花园（Knowledge Garden）
 
-> 基于 Jekyll + GitHub Pages 的静态博客，内容以学习笔记为主：前端/后端/区块链技术手册、软考高级「系统架构设计师」备考体系（14 章知识库 + 7 个案例专题）。
+> 基于 Jekyll + GitHub Pages 的纯静态个人站点：博客文章 + 软考高级「系统架构设计师」备考知识库（14 章知识库 + 7 个案例专题）。
+> 已从 Hux Blog 模板全面迁移到自研 **KG（Knowledge Garden）UI**：暗色唯一模式、模块化导航、三栏阅读器、站内搜索、收藏/进度、PWA 离线。
 >
-> 本文件为仓库说明文档，已在 `_config.yml` 的 `exclude` 中，**不会被发布到站点**。
+> 本文件在 `_config.yml` 的 `exclude` 中，**不会发布到站点**。
 
 ---
 
-## 一、架构与技术栈
-
-### 1.1 整体架构
+## 一、一图看懂：请求是怎么变成页面的
 
 ```
 浏览器
-  │  HTTPS
-  ▼
-GitHub Pages（用户站点托管）
-  │  push 到 master 分支 → 官方 Jekyll 构建 → 全静态 HTML/CSS/JS
-  ▼
-静态资源（同仓库直出：HTML / CSS / JS / 图片 / 字体 / PDF）
   │
-  ├── 浏览器端 JS ──► 第三方服务（Gitalk 评论、anchor-js、MathJax）
-  └── Service Worker（PWA 离线缓存，stale-while-revalidate）
+  │  访问 https://kaws-y.github.io/xxx/
+  ▼
+GitHub Pages（用户站点，push master 即自动构建）
+  │  jekyll build：Liquid 模板 + Markdown + _data/kg.yml
+  ▼
+全静态 HTML / CSS / JS（构建期完成，无服务端、无数据库）
+  │
+  ├── 运行期 JS（assets/kg/js/）：导航、搜索、收藏、阅读进度（暗色唯一，无主题切换）
+  ├── 第三方（按需）：Gitalk 评论、MathJax 公式
+  └── Service Worker（sw.js）：PWA 离线缓存（静态资源 cache-first，HTML network-first）
 ```
 
-无服务端、无数据库。所有页面在**构建期**由 Jekyll 生成静态文件；运行期的动态能力（评论、目录锚点、公式渲染、导航交互）全部由浏览器端 JS 完成。
-
-### 1.2 技术栈清单
-
-| 层 | 技术 | 说明 |
-| --- | --- | --- |
-| 站点生成 | Jekyll 4.x（kramdown GFM + rouge 高亮） | GitHub Pages 自动构建；本地可用 `jekyll build` 验证 |
-| 分页 | jekyll-paginate（每页 10 篇） | 唯一启用插件，兼容 Pages 白名单 |
-| 主题 | Hux Blog 模板（fork 自 BY/Hux） | 自维护，通过 `less/` 编译定制 |
-| 页面框架 | jQuery 1.x + Bootstrap 3 | 模板自带，`_includes/footer.html` 统一加载 |
-| 样式构建 | Less + Grunt（uglify / less / banner / watch） | 本地开发工具，产物 `css/`、`js/` 直接提交 |
-| 字体 | 本地 `fonts/`（eot/svg/ttf/woff/woff2）+ font-awesome 4.6.3（cdnjs CDN） | |
-| 评论 | Gitalk（GitHub Issues）+ md5.min.js 生成评论 ID | `site.gitalk.enable` 开关 |
-| 目录/锚点 | jquery.nav.js + anchor-js 1.1.1（cdnjs CDN） | `catalog: true` 的文章启用 |
-| 公式 | MathJax v3（cdnjs，按文章开关 `mathjax: true`） | 2026-11 新增，仅公式文章加载 |
-| PWA | manifest.json + sw.js + offline.html | `service-worker: true` 开关 |
-| 分析 | Google Analytics / 百度统计（预留，当前未启用） | `ga_track_id` / `ba_track_id` |
+**核心心智模型**：`_data/kg.yml`（结构） + `_posts/ & docs/`（内容） + `_layouts/ & _includes/`（模板） + `assets/kg/`（样式脚本） = 站点。改导航/栏目改 kg.yml，加内容放 _posts 或 docs，改外观改 assets/kg/css。
 
 ---
 
-## 二、目录结构与文件存储约定
+## 二、技术栈与项目分层
+
+### 2.1 分层总览（自上而下）
+
+| 层 | 位置 | 职责 | 说明 |
+| --- | --- | --- | --- |
+| **① 配置层** | `_config.yml` | 站点全局配置 | 标题/URL/插件(jekyll-paginate、jekyll-sitemap)/exclude/评论开关 |
+| **② 数据层** | `_data/kg.yml` | 站点的「信息架构」 | 品牌名、4 大模块、专题（track）、首页精选、书架/友链。**栏目结构的唯一真相源** |
+| **③ 内容层** | `_posts/`、`docs/`、`pages/` | 正文 | `_posts` 博客（带 front matter）；`docs/架构师知识库` 知识库文档（layout: doc）；`pages/*.html` 模块落地页/文库/地图等 |
+| **④ 模板层** | `_layouts/`、`_includes/` | 页面骨架 | 8 个布局 + kg/ 组件（面包屑解析、图标、搜索框、文档列表） |
+| **⑤ 表现层** | `assets/kg/` | 新 UI 的 CSS/JS | tokens（变量）→ base/components/pages/home/prose 分文件；JS 无框架（原生 ES5 风格）+ three.js（首页 3D） |
+| **⑥ 资源层** | `img/`、`img-post/`、`files/` | 图片/附件 | `files/` 下 PDF 可直链下载 |
+| **⑦ 质量层** | `.github/workflows/ci.yml`、`scripts/` | CI 门禁 | 构建 + Markdown lint + 断链 + 空文章拦截（见 3.3） |
+
+> 旧 Hux 主题的 `css/ js/ less/ fonts/ Gruntfile.js package.json` 已全部删除，`node_modules` 不再入库。
+
+### 2.2 布局继承链（模板层）
+
+```
+default.html ── 引入 head.html / nav.html / footer.html / kg/search.html + kg.js
+   ├── home.html     首页：hero + 3D 场景(space.js) + 精选 + 模块入口
+   ├── module.html   模块页（/ruankao/ /agi/ /life/ /reading/）：页头 + 按 track 自动列文档
+   ├── reader.html   阅读页三栏：左系列导航 / 中正文 / 右目录，底部移动端 dock
+   │     ├── post.html   博客文章（_posts，含评论/作者/日期）
+   │     └── doc.html    知识库文档（docs/，含考点/优先级 pill）
+   ├── page.html     通用页（2-tags / 3-about / 1-resources，导航「更多」下拉）
+   └── keynote.html  幻灯片式（旧主题保留）
+
+offline.html / sw.js / feed.xml / search*.json / robots.txt 为独立模板（layout: null）
+```
+
+### 2.3 关键机制：模块归属解析
+
+`_includes/kg/resolve.html` 决定「一篇文章/文档属于哪个模块哪个专题」，两种方式：
+
+1. 文档 front matter 显式声明：`module: ruankao` + `track: chapters`（docs/ 知识库文档用这种）；
+2. 无 front matter 时按 `_data/kg.yml` 各 track 的 `posts: [slug...]` 列表反查（博客精讲笔记用这种）。
+
+首页精选卡同理：`post: slug` 找博客、`path: docs/...` 找知识库页（新 UI 推荐后者）。
+
+---
+
+## 三、目录结构详解（新手版）
 
 ```
 kaws-y.github.io/
-├── _config.yml              # 站点配置（主题/评论/插件/排除项）
-├── index.html               # 首页（文章列表 + 分页）
-├── 1-resources.html         # 学习资料页（架构备考导航）
-├── 2-tags.html              # 标签云
-├── 3-about.html             # 关于页
-├── 404.html / feed.xml / offline.html / sw.js
-├── CNAME                    # 自定义域名绑定（当前为空 = 未绑定）
+├── _config.yml               # ① 站点配置：URL、插件(jekyll-paginate/jekyll-sitemap)、exclude、gitalk 开关
+├── index.html                #   首页入口（layout: home）
+├── 1-resources.html          #   资料索引页（layout: page）
+├── 2-tags.html / 3-about.html#   标签云 / 关于页
+├── search.json               #   轻量搜索索引（标题/标签/摘要，首屏加载）
+├── search-content.json       #   全文索引（输入搜索词后按需加载）
+├── feed.xml                  #   RSS：全部博客 + 知识库文档（全文）
+├── sw.js / offline.html      #   Service Worker（构建期注入版本号）/ 独立离线页
+├── robots.txt / 404.html     #   sitemap.xml 由 jekyll-sitemap 自动生成
+├── CNAME                     #   自定义域名（当前为空）
 │
-├── _posts/                  # ★ 博客文章（唯一正文源）
-│   └── YYYY-MM-DD-标题.md   #   命名即 URL slug（支持中文）
-│                            #   front matter: layout/title/subtitle/
-│                            #   date/author/header-img/catalog/tags
-│                            #   可选: mathjax（公式文章设 true）
-├── _layouts/                # 布局：default / page / post / keynote
-├── _includes/               # 组件：head.html / nav.html / footer.html
+├── _data/kg.yml              # ② ★ 信息架构唯一真相源：modules / featured / books / links
+├── _data/ruankao.yml         #   软考考试场次（倒计时）/ 科目 / 官方通知匹配规则
+├── _data/ruankao_quiz/       #   软考题库：chNN.yml 每章一个文件
+├── pages/                    # ③ 模块与功能落地页
+│   ├── ruankao.html / agi.html / life.html / reading.html   # 模块页（layout: module）
+│   ├── ruankao-quiz.html     #   软考题库 /ruankao/quiz/（章节练习 / 随机组卷 / 错题本）
+│   ├── library.html / map.html / shelf.html / handbook.html # 文库 / 知识地图 / 我的书架 / 手册
 │
-├── docs/架构师知识库/        # ★ 备考知识库（14 章 + 案例专题）
-│   ├── README.md            #   章节索引与三轮复习顺序
-│   ├── 01~14-*.md           #   正文（无 front matter → 原样发布，可直链）
-│   ├── 案例专题/            #   7 个实战专题（云原生/SOA/DDD…）
-│   └── wiki/                #   原始 PDF 与提取文本（已被 exclude，不发布）
+├── _posts/                   # ③ ★ 博客文章：YYYY-MM-DD-标题.md
+│                             #   front matter: layout: post, title, subtitle, date, tags, 可选 mathjax
+├── docs/架构师知识库/        # ③ ★ 备考知识库
+│   ├── 01~14-*.md            #   layout: doc + module/track/order/priority/note
+│   ├── 案例专题/             #   7 个实战专题
+│   └── wiki/                 #   原始 PDF/txt（exclude，不发布）
 │
-├── img/                     # 站点图片（头图/图标/素材，约 60 文件）
-├── img-post/                # 文章配图
-├── files/                   # 可直链下载的 PDF 资料（约 16 个）
-├── fonts/                   # 自托管网页字体
-├── css/  js/                # 前端产物（Grunt 编译后提交）
-├── less/                    # 样式源码（exclude，不发布）
-├── pwa/                     # manifest.json
-├── Gruntfile.js / package.json / node_modules/   # 本地构建工具链（exclude）
-└── .gitignore
+├── _layouts/                 # ④ 布局：default/home/module/reader/post/doc/page/keynote
+├── _includes/
+│   ├── head.html / nav.html / footer.html          #   页头(样式)/导航(含「更多」下拉)/页脚
+│   └── kg/                   #   组件：resolve(归属解析)/track-docs(文档列表)/icon/entry/tile/search
+│
+├── assets/kg/                # ⑤ ★ 新 UI
+│   ├── css/                  #   tokens(设计变量,暗色唯一) → base → components → pages → home → prose
+│   ├── js/                   #   kg.js(运行时核心) home/space(3D) reader library map ruankao(倒计时) quiz(题库)
+│   └── vendor/               #   three.module.min.js / md5.min.js
+│
+├── img/  img-post/  files/   # ⑥ 图片 / 配图 / PDF
+├── .github/workflows/ci.yml  # ⑦ CI：内容检查 / Markdown lint / 构建 + 断链
+├── scripts/                  #   check-content.py / check-links.py / check-quiz.py / content-allowlist.txt（exclude）
+├── .markdownlint-cli2.jsonc  #   宽松 lint 规则（只拦真实错误）
+├── pwa/manifest.json
+├── tools/fetch_ruankao.py              #   软考官网通知爬虫（零依赖 Python）
+├── .github/workflows/fetch-ruankao.yml #   每周一自动爬取并提交 docs/ruankao/notices.json
+├── _prep.ps1 等 *.ps1        #   本地辅助脚本（图标生成/探测）
+└── README.md                 #   本文件（exclude）
 ```
 
-### 2.1 存储约定
+### 3.1 存储约定速查
 
-| 内容类型 | 存放位置 | 发布方式 |
+| 要加什么 | 去哪里 | 结果 |
 | --- | --- | --- |
-| 博客正文 | `_posts/YYYY-MM-DD-slug.md` | Jekyll 渲染为 `/YYYY/MM/DD/slug/` |
-| 备考知识库 | `docs/架构师知识库/*.md` | 无 front matter → **原样复制发布**，供下载与直链 |
-| 原始资料（PDF/txt） | `docs/架构师知识库/wiki/` | **不发布**（`_config.yml` exclude，约 20MB） |
-| 文章头图 | `img/`（front matter `header-img` 引用） | 随页面加载 |
-| 可下载 PDF | `files/` | 原样发布直链 |
-| 样式/脚本产物 | `css/`、`js/` | 原样发布（源码在 `less/`，本地编译） |
+| 新博客文章 | `_posts/2026-XX-XX-标题.md`（`layout: post`） | `/YYYY/MM/DD/标题/`，自动进对应模块的 track 与搜索索引 |
+| 新知识库章节 | `docs/架构师知识库/NN-名称.md`（`layout: doc, module: ruankao, track: chapters`） | 三栏阅读页，左侧系列导航自动收录 |
+| 新模块/栏目 | `_data/kg.yml` 加 module + `pages/xx.html` 建 `layout: module` 落地页 | 导航栏自动出现 |
+| 首页精选 | `_data/kg.yml` featured（`post:` 或 `path:`） | 首页精选卡 |
+| 文章配图 | `img-post/`，正文相对路径引用 | 随页面发布 |
 
-### 2.2 构建排除清单（`_config.yml`）
-
-```
-exclude: ["less", "node_modules", "Gruntfile.js", "package.json",
-          "README.md", "docs/架构师知识库/wiki"]
-```
-
-被 exclude 的内容**不进入站点输出**，但仍在仓库中。
-
----
-
-## 三、部署模式说明
-
-当前采用 **GitHub Pages 用户站点（User Site）** 模式：
-
-1. 仓库名与地址绑定：`kaws-y.github.io` → 站点固定为 `https://kaws-y.github.io/`（`baseurl: ""`，文章 URL 不带子路径前缀）。
-2. 触发方式：`git push` 到 `master` 分支 → GitHub 官方流水线自动执行 `jekyll build` → 产物部署到全球 CDN 节点。
-3. 无 CI 配置文件：仓库中没有 GitHub Actions workflow，构建完全由 Pages 托管端完成（这也是为什么只敢用 `jekyll-paginate` 这类 Pages 白名单插件）。
-4. `CNAME` 文件当前为空，即**未绑定自定义域名**，域名解析、备案与 CDN 加速均无从谈起（见性能优化一节）。
-5. `permalink: pretty`，中文文件名 slug 会在 URL 中被百分号编码，访问正常但分享链接较长。
-
-**日常发布流程**：写 `_posts/` → 本地 `jekyll build` 自检 → `git push origin master` → 约 1~2 分钟后线上可见。
-
----
-
-## 四、性能问题分析与优化方案
-
-用户反馈：**点击响应慢、图片加载慢**。按根因分层如下（按见效排序）。
-
-### 4.1 网络层（根因，优先级最高）
-
-GitHub Pages 服务器在境外，国内直连延迟高、吞吐不稳，**这是「点击导航后白屏等待」的第一根因**——每次点击都是一次整页 HTML 往返。
-
-| 方案 | 做法 | 效果 |
-| --- | --- | --- |
-| 绑定域名 + Cloudflare CDN（推荐） | 购买域名 → `CNAME` 填入 → DNS 托管到 Cloudflare → 开 CDN | 静态资源命中边缘节点，国内可用性显著改善；免费 |
-| 充分利用 PWA 缓存 | 优化 `sw.js`（见 4.3） | 二次访问近乎秒开 |
-
-### 4.2 图片层（「图片加载慢」的直接原因）
-
-| 问题 | 位置 | 优化 |
-| --- | --- | --- |
-| **头图用 GIF 动图**：每篇文章 `header-img: img/city5.gif`，GIF 单帧调色板压缩率极差，动图通常数百 KB~数 MB，且是 CSS 背景图，**无懒加载可救** | `img/*.gif`（11 个） | ① 用 ffmpeg 转 WebM/MP4（体积降 80%+）或压成 WebP；② 或改用静态 jpg + `header-mask`；③ 压缩后保留原观感 |
-| JPG/PNG 未压缩（41 jpg + 6 png） | `img/`、`img-post/` | TinyPNG / Squoosh / `cjpeg -quality 70` 批量压；转 WebP 再省 30% |
-| 文章内图片同步加载 | `_posts/*.md` | 生成 HTML 后统一带 `loading="lazy" decoding="async"`（kramdown 可配或在布局层处理） |
-| 大体积附件直传仓库 | `files/`（16 PDF）、`img/*.mp4` | 移到 GitHub **Releases**（不占仓库、不限 Pages 带宽），仓库放外链 |
-| 仓库体积拖慢 clone | `node_modules` 未在 `.gitignore` | 补 `.gitignore`（见 4.4），`git rm -r --cached node_modules` |
-
-### 4.3 脚本层（「点击响应慢」的第二根因）
-
-第三方 CDN 资源在境内不稳定，阻塞或拖慢页面交互：
-
-| 问题 | 位置 | 优化 |
-| --- | --- | --- |
-| font-awesome 走 cdnjs | `_includes/head.html` | 本地化到 `css/fonts/`（项目已有本地字体先例） |
-| Gitalk 走 unpkg.com，且**每篇文章页都加载** | `_layouts/post.html`、`1-resources.html` | ① gitalk.css/js 下载进仓库本地化；② 改为**滚动到评论区再按需加载**；③ 或直接换 giscus（GitHub Discussions） |
-| anchor-js 走 cdnjs | `_layouts/post.html` | 本地化或删除（目录已由 jquery.nav 提供） |
-| **fastclick 已无必要** | `_includes/footer.html` | Chrome 32+/现代移动端早已消除 300ms 点击延迟，直接删除 |
-| jQuery/Bootstrap/hux-blog 同步加载 | `_includes/footer.html` | 加 `defer`（body 尾部影响小，但 defer 更稳） |
-| ghbtns.com iframe（star 按钮） | `footer.html` | 境内基本超时，删除或换静态图片 |
-| `sw.js` 白名单残留原模板作者域名 `huangxuan.me`、`yanshuo.io` | `sw.js:11-16` | 删除 |
-| `sw.js` 对**所有请求**（含图片/JS/CSS）都 race 网络 | `sw.js:108-148` | 静态资源（带扩展名）改 `cache-first`，仅 HTML 导航保持 `network-first`，弱网下收益巨大 |
-
-### 4.4 仓库健康
-
-`.gitignore` 目前只忽略了 `_site` 与 macOS 垃圾文件，建议补充：
-
-```
-node_modules/
-.jekyll-cache/
-.jekyll-metadata
-_site*/
-*.code-workspace
-```
-
-### 4.5 落地顺序建议
-
-1. `.gitignore` 补全 + 本地化 Gitalk/anchor-js + 删 fastclick —— 半小时，零风险。
-2. 头图 GIF 转 WebM/WebP + 批量压缩 JPG —— 收益最大。
-3. `sw.js` 缓存策略修正 —— 二访体验质变。
-4. 绑定域名 + Cloudflare —— 境内访问的根本解。
-
----
-
-## 五、Supabase 对接方案（预留）
-
-GitHub Pages 是纯静态托管，**不能跑服务端代码**；对接 Supabase 的正确姿势是 **浏览器端直连**（supabase-js v2 + 公开的 anon key + 行级安全 RLS），用于给静态博客补上轻量动态能力（阅读量、点赞、评论、访问统计）。
-
-### 5.1 原则与红线
-
-- 前端只能放 **anon key**（本来就是公开的），安全性完全依赖 **RLS 策略**；
-- **绝不能**把 `service_role` key 写进任何前端代码/配置；
-- 写操作优先用 **RPC 函数**（`security definer`）而非直接 update，保证原子性与限权。
-
-### 5.2 对接步骤（以「文章阅读量」为例）
-
-**① 建表与自增函数**（Supabase Dashboard → SQL Editor）：
-
-```sql
-create table page_stats (
-  page_path text primary key,
-  view_count bigint not null default 0
-);
-
--- Atomic view counter
-create or replace function increment_view(p_path text)
-returns void language sql security definer as $$
-  insert into page_stats (page_path, view_count) values (p_path, 1)
-  on conflict (page_path) do update set view_count = page_stats.view_count + 1;
-$$;
-
-alter table page_stats enable row level security;
-create policy "read any" on page_stats for select using (true);
--- Anonymous increment via RPC function, no table update policy
-```
-
-**② 前端接入**（`_includes/` 新建 `page-stats.html`，由 `post.html` 引入）：
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const supabase = window.supabase.createClient(
-    'https://<PROJECT_REF>.supabase.co',
-    '<ANON_KEY>'
-  );
-  const path = decodeURIComponent(location.pathname);
-
-  supabase.rpc('increment_view', { p_path: path }).then(() =>
-    supabase.from('page_stats')
-      .select('view_count')
-      .eq('page_path', path)
-      .single()
-      .then(({ data }) => {
-        const el = document.getElementById('view-count');
-        if (el && data) el.textContent = data.view_count;
-      })
-  );
-</script>
-```
-
-密钥建议放 `_config.yml`（`supabase.url` / `supabase.anonKey`），模板中用 `{{ site.supabase.anonKey }}` 注入——注意 `_config.yml` 进仓库，所以这里只能是 anon key。
-
-**③ PWA 配合**：把 `<PROJECT_REF>.supabase.co` 加进 `sw.js` 的 `HOSTNAME_WHITELIST` 才会被缓存策略接管。
-
-### 5.3 进阶路线
-
-| 场景 | 方案 |
-| --- | --- |
-| 评论系统（替代 Gitalk） | `comments` 表 + RLS（select 公开、insert 仅登录用户）+ **Supabase Auth**（邮箱/GitHub OAuth） |
-| 点赞（防刷） | RPC + 每访客一个匿名 `visitor_id`（localStorage）+ upsert 唯一约束 |
-| 构建期注入数据（如「热门文章」） | GitHub Actions 定时跑脚本调 Supabase REST API → 生成静态 JSON/MD 提交回仓库，**零运行时开销**，最契合静态架构 |
-| 写敏感逻辑 | Supabase Edge Functions（Deno），前端 fetch 调用 |
-
-### 5.4 风险提示
-
-- `*.supabase.co` 域名境内访问延迟不稳定，与 GitHub Pages 同样建议经 Cloudflare 代理或自定义域名；
-- 免费额度：数据库 500MB、带宽 5GB/月，个人博客量级完全够用；
-- 阅读量可被脚本刷：可加简单的频率限制 RPC（同 path 60s 内只计一次，靠客户端约定 + 服务端时间戳）。
-
----
-
-## 六、本地开发
+### 3.2 发布流程
 
 ```bash
-# 依赖：Ruby + Jekyll 4.x（本机已验证 jekyll 4.4.1）
-bundle install                # 如有 Gemfile
-jekyll serve                 # http://localhost:4000 预览
-jekyll build --destination _site_verify   # 构建自检（用后删除）
-
-# 样式/脚本修改（改 less/ 或 js/hux-blog.js 后）
-npm install
-grunt                        # 编译 less → css、压缩 js 并打 banner
+jekyll serve                          # 本地预览 http://localhost:4000
+git add -A && git commit && git push  # push master → GitHub Pages 自动构建，1~2 分钟线上可见
 ```
+
+只有 `jekyll-paginate`、`jekyll-sitemap` 等 Pages 白名单插件可用（部署仍由 Pages 托管端构建；CI 只做检查）。
+注意：Pages 默认启用 `jekyll-relative-links`，文档间可直接写 `[x](01-软件工程.md)`；本地 Jekyll 4 不带此插件，本地断链检查会把这类链接报错，以 CI 结果为准。
+
+### 3.3 CI 质量门禁（`.github/workflows/ci.yml`）
+
+push master / PR 时并行跑三个 job，任一失败即标红：
+
+| Job | 做什么 | 本地等价命令 |
+| --- | --- | --- |
+| content | `_posts/*.md`、`docs/**/*.md` 必须有 front matter + `title`，正文 ≥ 50 字；题库 YAML 结构校验 | `python scripts/check-content.py` / `python scripts/check-quiz.py` |
+| markdown | markdownlint（仅空链接、`#标题` 缺空格、强调/链接内多余空格等真错误） | `npx markdownlint-cli2` |
+| build | 用 Pages 同款 `actions/jekyll-build-pages` 构建，再检查站内链接与锚点 | `jekyll build && python scripts/check-links.py _site` |
+
+尚未完成的草稿写进 `scripts/content-allowlist.txt` 即降级为警告；补完内容后删掉对应行。
+
+### 3.4 软考模块（倒计时 + 笔记 / 题库）
+
+- **入口**：`/ruankao/`（笔记：倒计时 + 官方动态 + 复习路线 + 三个专题）与 `/ruankao/quiz/`（题库），两页顶部用同一组标签切换。
+- **倒计时**：日期来自 `_data/ruankao.yml` 的 `sessions`。官方日期未公布时填往年惯例并标 `estimated: true`（页面显示「预计」）。
+  浏览器加载 `docs/ruankao/notices.json`（由 `tools/fetch_ruankao.py` 生成，`fetch-ruankao.yml` 每周一自动更新）后，
+  标题含 `notices.match` 关键词的通知里如有「YYYY年M月D日至YYYY年M月D日」且与预估相差 45 天内，自动替换为官方日期并显示「官方」。
+  新的一年请在 `sessions` 追加场次；过期场次可保留，页面自动跳到下一场。
+- **复习阶段**：距考试 ≥120 天高亮第一轮，60~119 天第二轮，其余第三轮 / 冲刺。
+- **题库**：每章一个 `_data/ruankao_quiz/chNN.yml`，知识库章节页会自动出现「本章练习」按钮（按 `doc` 路径匹配），也可用 `/ruankao/quiz/?ch=N` 直达。
+  做题记录存在浏览器 `localStorage`（`kg:quiz`），最后一次答错的题进入错题本。
+
+```yaml
+chapter: 1
+title: 软件工程
+doc: docs/架构师知识库/01-软件工程.md     # 对应笔记，必须存在
+questions:
+  - id: ch01-001                          # 全库唯一
+    level: 1                              # 1 基础 / 2 进阶 / 3 综合（计算题）
+    tags: [生命周期模型]
+    q: "题干，支持 `code` 与 **加粗**"
+    options: ["选项一", "选项二", "选项三", "选项四"]   # 固定 4 项，不写 A. 前缀
+    answer: B                             # 多选写成 [A, C]
+    explain: "解析：……"
+```
+
+---
+
+## 四、现状诊断：可优化项分析
+
+### 4.1 双 UI 并存，遗留资产拖累（✅ 已解决）
+
+旧 Hux 主题文件、`node_modules`、旧风格页面与亮色主题均已清理；`.gitignore` 已补全。
+
+### 4.2 前端运行时（优先级：中）
+
+- `kg.js` 为单文件 ~550 行核心运行时（导航/搜索/收藏/本地列表），功能耦合，可按模块拆分；
+- 评论 Gitalk 依赖 GitHub OAuth + unpkg CDN，境内加载不稳且 clientSecret 明文进仓库（Gitalk 机制如此，本身风险有限但可换 giscus 消除）；
+- 无图片懒加载统一处理；头图 GIF（`img/*.gif`）体积大；
+- ✅ `sw.js` 已重写：静态资源 cache-first、HTML network-first、新风格离线页。
+
+### 4.3 内容与构建（优先级：中低）
+
+- `_posts` 2026-07-20 系列 14 篇「精讲笔记」与 `docs/` 知识库 14 章内容主题重叠，两套来源（post/doc）长期双轨维护成本高（doc 已有 `note:` 字段指向对应笔记，方向正确）；
+- ✅ Markdown 构建期校验已由 CI 承担（lint / 断链 / 空文章）；
+- `feed.xml` 全量全文约 1.5MB，后续可改为仅摘要或限制条数；`docs/` 文档无 `date:`，在 RSS 中以构建时间为发布时间；
+- 中文 slug 的 URL 百分号编码较长，分享体验一般。
+
+### 4.4 站点基建（优先级：按需）
+
+- 未绑定自定义域名（CNAME 为空），境内访问 GitHub Pages 慢的根本解是域名 + Cloudflare CDN；
+- Analytics 预留未启用，无任何访问数据可看。
+
+---
+
+## 五、升级方案（建议路线图）
+
+### 阶段一：清仓（✅ 已完成）
+
+`.gitignore` 补全、`node_modules` 取消跟踪、删除旧主题文件、`sw.js` 重写。
+
+### 阶段二：旧页面统一新 UI（✅ 大部分完成）
+
+1. ✅ `1-resources.html / 2-tags.html / 3-about.html` 已迁到 `layout: page` 新风格，导航收进「更多」下拉；
+2. 标签页接搜索数据源 `search.json` 做成新 UI 的 chip 云；
+3. 头图 GIF 转 WebM/WebP，JPG/PNG 批量压缩（Squoosh / `cjpeg -quality 70`）。
+
+### 阶段三：架构精修（2~3 天）
+
+1. `kg.js` 按域拆为 nav/search/local 等模块（保持零依赖原生 JS），`home.js` 的 three.js 改为 IntersectionObserver 进入视口才初始化；
+2. 图片统一 `loading="lazy" decoding="async"`（在 `kg/prose` 渲染层处理）；
+3. 评论切换 giscus（GitHub Discussions，无 clientSecret、无自建 OAuth App）。
+
+### 阶段四：数据与增长（按需）
+
+1. 绑定域名 + Cloudflare CDN；
+2. 启用轻量统计（Cloudflare Web Analytics 或 GA4）；
+3. 若需阅读量/点赞等动态能力 → 浏览器端直连 Supabase（anon key + RLS，方案细节见 git 历史版 README 第五节，原则不变：前端只放 anon key、写操作走 RPC、绝不放 service_role）。
+
+---
+
+## 六、后续新增功能设想
+
+| 功能 | 思路 | 难度 |
+| --- | --- | --- |
+| **备考刷题模式** | 知识库章节内嵌选择题块（Markdown 自定义语法或 include 组件），`reader.js` 解析成可点选的即时反馈卡片，错题存 localStorage | 中 |
+| **间隔复习提醒** | 基于「收藏 + 阅读进度」数据，在书架页按遗忘曲线（1/3/7/15 天）生成复习队列 | 中 |
+| **全文搜索升级** | ✅ 已拆为轻量索引 + 按需全文；下一步可换 lunr.js 本地索引（中文需分词预处理，构建期 Actions 生成） | 中高 |
+| **RSS 全量输出** | ✅ `feed.xml` 已输出全部博客 + 知识库文档全文 | 低 |
+| **暗色唯一模式下的打印样式** | `@media print` 反白正文，方便 PDF 打印备考 | 低 |
+| **知识地图可视化** | `map.html` 升级为交互式图谱（D3/mermaid 构建期渲染），章节↔考点↔真题关联 | 高 |
+| **双链与反向链接** | 文档间 `[[wiki 链接]]`（构建期 Liquid/插件解析），阅读页右栏显示反向链接 | 高（受 Pages 插件白名单限制，需 Actions 构建） |
+| **PWA 增强** | ✅ 读过的页面自动缓存、新风格 `offline.html`（列出可离线阅读的页面）；后续可加「整章预下载」按钮 | 中 |
+| **系列阅读进度环** | 模块页每个 track 显示整体完成度（localStorage 进度聚合） | 低 |
+| **GitHub Actions 质量门禁** | ✅ 已加检查型 CI；如需「失败即阻止部署」，可改为 Actions 构建 + `actions/deploy-pages` 部署 | 中 |
+
+---
+
+## 七、本地开发
+
+```bash
+# 依赖：Ruby + Jekyll 4.x + jekyll-paginate + jekyll-sitemap
+jekyll serve                              # 预览 http://localhost:4000
+jekyll build --destination _site_verify   # 构建自检（用后删除）
+python scripts/check-content.py           # 空文章 / front matter 检查
+python scripts/check-links.py _site_verify   # 站内断链检查（.md 链接报错属本地误报，见 3.2）
+
+# 新 UI 样式/脚本：直接改 assets/kg/css|js（无编译步骤，注意浏览器缓存由 ?v= 时间戳参数击穿）
+# 辅助脚本：_gen-icons.ps1 / _prep.ps1（PowerShell，按需手动运行）
+```
+
+改 `assets/kg/` 后必须让 `site.time` 变化（重新 build 即可），否则 CDN/浏览器可能用旧缓存。
 
 ---
 
 ## 致谢
 
-1. 这个模板是从这里 [BY](https://github.com/qiubaiying/qiubaiying.github.io) fork 的, 感谢作者BY。
-2. BY的模板应该是从这个模板 [Hux](https://github.com/Huxpro/huxpro.github.io) fork 的, 也一起感谢一下。
-3. 感谢 Jekyll、Github Pages 和 Bootstrap!
+1. 模板演化链：[BY](https://github.com/qiubaiying/qiubaiying.github.io) ← [Hux](https://github.com/Huxpro/huxpro.github.io)，在此基础上完成了 KG（Knowledge Garden）自研 UI 全面重构。
+2. 感谢 Jekyll、GitHub Pages、Three.js。
 
 ## License
 
-遵循 MIT 许可证。有关详细,请参阅 [LICENSE](https://github.com/kaws-y/kaws-y.github.io/blob/master/LICENSE)。
+遵循 MIT 许可证，详见 [LICENSE](https://github.com/kaws-y/kaws-y.github.io/blob/master/LICENSE)。

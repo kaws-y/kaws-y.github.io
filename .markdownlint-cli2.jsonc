@@ -1,0 +1,20 @@
+// Lenient markdownlint config: only catch real authoring mistakes,
+// not stylistic choices common in Chinese notes.
+{
+  "config": {
+    "default": false,
+    "MD001": false,
+    "MD011": true,  // reversed link syntax (text)[url]
+    "MD018": true,  // "#Heading" without space
+    "MD019": true,  // multiple spaces after #
+    "MD023": true,  // heading not at line start
+    "MD037": true,  // spaces inside emphasis markers
+    "MD038": true,  // spaces inside code spans
+    "MD039": true,  // spaces inside link text
+    "MD042": true,  // empty links
+    "MD046": false,
+    "MD052": false  // off: Node API signatures like fn(a[, cb]) look like refs
+  },
+  "globs": ["_posts/*.md", "docs/**/*.md"],
+  "ignores": ["docs/架构师知识库/wiki/**", "node_modules/**", "_site*/**", "vendor/**"]
+}

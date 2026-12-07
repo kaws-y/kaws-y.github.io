@@ -1,0 +1,55 @@
+{%- comment -%}
+  软考考试倒计时。数据：_data/ruankao.yml（预估日期） + tools/fetch_ruankao.py 产出的 notices.json（官方日期/动态）。
+  构建期先渲染一份静态结果（无 JS 也可读），assets/kg/js/ruankao.js 接管实时倒计时。
+  In: include.compact（题库页用的精简版，不显示官方动态）
+{%- endcomment -%}
+{%- assign rk = site.data.ruankao -%}
+{%- assign _today = site.time | date: "%Y%m%d" | plus: 0 -%}
+{%- assign _next = nil -%}
+{%- for s in rk.sessions -%}
+  {%- assign _end = s.end | date: "%Y%m%d" | plus: 0 -%}
+  {%- if _next == nil and _end >= _today -%}{%- assign _next = s -%}{%- endif -%}
+{%- endfor -%}
+{%- if _next -%}
+  {%- assign _secs = _next.start | date: "%s" | plus: 0 -%}
+  {%- assign _now = site.time | date: "%s" | plus: 0 -%}
+  {%- assign _days = _secs | minus: _now | divided_by: 86400 -%}
+  {%- if _days < 0 -%}{%- assign _days = 0 -%}{%- endif -%}
+{%- endif -%}
+<section class="kg-rk-count kg-glass{% if include.compact %} kg-rk-count--compact{% endif %}" data-kg-countdown
+    data-sessions='[{% for s in rk.sessions %}{"title":{{ s.title | jsonify }},"start":"{{ s.start | date: "%Y-%m-%d" }}","end":"{{ s.end | date: "%Y-%m-%d" }}","estimated":{% if s.estimated %}true{% else %}false{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]'
+    data-match='{{ rk.notices.match | jsonify }}'
+    {%- unless include.compact %} data-notices="{{ rk.notices.url | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" data-show="{{ rk.notices.show | default: 5 }}"{% endunless %}
+    aria-label="考试倒计时">
+    <div class="kg-rk-count__main">
+        <p class="kg-kicker">Countdown</p>
+        <h2 class="kg-rk-count__title">距 <span data-cd-title>{{ _next.title | default: "下一次" }}</span>{{ rk.exam.name }}考试</h2>
+        <div class="kg-rk-count__clock" role="timer" aria-live="off">
+            <div class="kg-rk-count__days"><strong data-cd-d>{% if _next %}{{ _days }}{% else %}--{% endif %}</strong><small>天</small></div>
+            <div><strong data-cd-h>--</strong><small>时</small></div>
+            <div><strong data-cd-m>--</strong><small>分</small></div>
+            <div><strong data-cd-s>--</strong><small>秒</small></div>
+        </div>
+        <p class="kg-rk-count__meta">
+            <span data-cd-date>{% if _next %}{{ _next.start | date: "%Y.%m.%d" }} – {{ _next.end | date: "%m.%d" }}{% else %}待公布{% endif %}</span>
+            <span class="kg-pill{% if _next.estimated %} kg-pill--soft{% endif %}" data-cd-badge>{% if _next.estimated %}预计{% else %}官方{% endif %}</span>
+            <span class="kg-rk-count__phase" data-cd-phase></span>
+        </p>
+        {%- unless include.compact %}
+        <ul class="kg-rk-subjects" aria-label="考试科目">
+            {%- for sub in rk.exam.subjects %}
+            <li><strong>{{ sub.name }}</strong><span>{{ sub.note }}</span></li>
+            {%- endfor %}
+        </ul>
+        {%- endunless %}
+    </div>
+    {%- unless include.compact %}
+    <aside class="kg-rk-count__side" aria-label="官方动态">
+        <h3>{% include kg/icon.html name="flag" %}官方动态</h3>
+        <ul class="kg-rk-notices" data-cd-notices>
+            <li class="kg-rk-notices__empty">开启 JavaScript 后显示最新通知。</li>
+        </ul>
+        <p class="kg-rk-count__src"><span data-cd-fetched></span><a class="kg-link" href="{{ rk.notices.official_site }}" target="_blank" rel="noopener">中国计算机技术职业资格网</a></p>
+    </aside>
+    {%- endunless %}
+</section>

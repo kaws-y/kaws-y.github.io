@@ -1,0 +1,19 @@
+---
+layout: null
+permalink: /search-content.json
+sitemap: false
+---
+{%- comment -%} 搜索全文（按需加载）：以页面 URL 为键，正文纯文本为值；与 search.json 的条目一一对应。 {%- endcomment -%}
+{
+{%- assign _first = true -%}
+{%- for post in site.posts -%}
+  {%- if post.layout != "post" -%}{%- continue -%}{%- endif -%}
+  {%- unless _first -%},{%- endunless -%}{%- assign _first = false %}
+{{ post.url | relative_url | jsonify }}:{{ post.content | strip_html | normalize_whitespace | jsonify }}
+{%- endfor -%}
+{%- assign _docs = site.pages | where: "layout", "doc" | sort: "path" -%}
+{%- for p in _docs -%}
+  {%- unless _first -%},{%- endunless -%}{%- assign _first = false %}
+{{ p.url | relative_url | jsonify }}:{{ p.content | markdownify | strip_html | normalize_whitespace | jsonify }}
+{%- endfor %}
+}

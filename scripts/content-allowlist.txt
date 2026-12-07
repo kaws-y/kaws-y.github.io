@@ -1,0 +1,8 @@
+# Posts/docs that are known to be empty or unfinished.
+# CI reports them as warnings instead of failing. Remove a line once filled in.
+_posts/2021-08-31-地址标准化.md
+_posts/2026-07-20-信息系统.md
+_posts/2026-07-20-未来信息综合技术.md
+_posts/2026-07-20-系统质量属性与架构评估.md
+_posts/2026-07-20-软件架构的演化和维护.md
+_posts/2026-07-20-绪论.md

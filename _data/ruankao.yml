@@ -1,0 +1,25 @@
+# 软考模块配置（考试倒计时 + 官方通知）
+#
+# 倒计时取 sessions 中「结束日期尚未过去」的第一场。
+# - estimated: true 表示按往年惯例预估（页面显示「预计」）；官方公布后改成实际日期并设为 false。
+# - 运行期还会读取 tools/fetch_ruankao.py 抓取的 notices.json：若标题含 match 关键词且
+#   正文日期落在预估日期 ±45 天内，会自动采用官方日期并标注「官方」。
+exam:
+  name: 系统架构设计师
+  level: 高级
+  subjects:
+    - { name: 综合知识, note: 75 道单项选择题 }
+    - { name: 案例分析, note: 主观题，必答 + 选答 }
+    - { name: 论文, note: 四选一，2500 字以上 }
+
+sessions:
+  - { title: 2027年上半年, start: 2027-05-22, end: 2027-05-25, estimated: true }
+  - { title: 2027年下半年, start: 2027-11-06, end: 2027-11-09, estimated: true }
+
+notices:
+  # tools/fetch_ruankao.py 的默认输出路径（站点内的 URL）
+  url: /docs/ruankao/notices.json
+  official_site: https://www.ruankao.org.cn
+  # 判定为「考试时间」通知的标题关键词
+  match: [考试安排, 考试时间, 批次安排, 考试工作计划, 工作安排]
+  show: 5

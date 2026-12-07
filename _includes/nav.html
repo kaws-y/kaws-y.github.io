@@ -14,9 +14,16 @@
             <span class="kg-nav__sep" aria-hidden="true"></span>
             <a href="{{ '/library/' | relative_url }}"{% if kg_active == 'library' %} aria-current="page"{% endif %}>文库</a>
             <a href="{{ '/map/' | relative_url }}"{% if kg_active == 'map' %} aria-current="page"{% endif %}>知识地图</a>
-            <a class="kg-nav__more" href="{{ '/1-resources/' | relative_url }}">资料索引</a>
-            <a class="kg-nav__more" href="{{ '/2-tags/' | relative_url }}">标签</a>
-            <a class="kg-nav__more" href="{{ '/3-about/' | relative_url }}">关于</a>
+            {%- assign kg_more_active = false -%}
+            {%- if kg_active == 'resources' or kg_active == 'tags' or kg_active == 'about' -%}{%- assign kg_more_active = true -%}{%- endif %}
+            <div class="kg-nav__dd" data-kg-dd>
+                <button class="kg-nav__ddbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="kg-nav-more"{% if kg_more_active %} data-current{% endif %}>更多{% include kg/icon.html name="chevron" %}</button>
+                <div class="kg-nav__ddmenu" id="kg-nav-more" role="group" aria-label="更多页面">
+                    <a href="{{ '/1-resources/' | relative_url }}"{% if kg_active == 'resources' %} aria-current="page"{% endif %}>资料索引</a>
+                    <a href="{{ '/2-tags/' | relative_url }}"{% if kg_active == 'tags' %} aria-current="page"{% endif %}>标签</a>
+                    <a href="{{ '/3-about/' | relative_url }}"{% if kg_active == 'about' %} aria-current="page"{% endif %}>关于</a>
+                </div>
+            </div>
         </nav>
 
         <div class="kg-nav__tools">

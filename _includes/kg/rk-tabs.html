@@ -1,0 +1,26 @@
+{%- comment -%}
+  软考模块两大板块切换：笔记（/ruankao/）与题库（/ruankao/quiz/）。
+  In: include.active = "notes" | "quiz"
+{%- endcomment -%}
+{%- assign _m = site.data.kg.modules | where: "id", "ruankao" | first -%}
+{%- assign _notes = 0 -%}
+{%- for t in _m.tracks -%}
+  {%- include kg/track-docs.html module=_m track=t -%}
+  {%- assign _notes = _notes | plus: kg_docs.size -%}
+{%- endfor -%}
+{%- assign _qs = 0 -%}{%- assign _chs = 0 -%}
+{%- for f in site.data.ruankao_quiz -%}
+  {%- assign _qs = _qs | plus: f[1].questions.size -%}{%- assign _chs = _chs | plus: 1 -%}
+{%- endfor -%}
+<nav class="kg-rk-tabs" aria-label="软考板块">
+    <a class="kg-rk-tab kg-glass" href="{{ '/ruankao/' | relative_url }}"{% if include.active == "notes" %} aria-current="page"{% endif %}>
+        {% include kg/icon.html name="book" %}
+        <span><strong>笔记</strong><small>{{ _m.tracks.size }} 个专题 · 知识库 / 案例 / 精讲</small></span>
+        <em class="kg-num">{{ _notes }}</em>
+    </a>
+    <a class="kg-rk-tab kg-glass" href="{{ '/ruankao/quiz/' | relative_url }}"{% if include.active == "quiz" %} aria-current="page"{% endif %}>
+        {% include kg/icon.html name="quiz" %}
+        <span><strong>题库</strong><small data-rk-quiz-stat data-total="{{ _qs }}">{{ _chs }} 章原创练习 · 错题本</small></span>
+        <em class="kg-num">{{ _qs }}</em>
+    </a>
+</nav>

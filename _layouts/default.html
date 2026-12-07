@@ -22,6 +22,7 @@
     window.KG = {
         base: {{ site.baseurl | jsonify }},
         index: "{{ '/search.json' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}",
+        content: "{{ '/search-content.json' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}",
         modules: [{% for m in site.data.kg.modules %}{"id":{{ m.id | jsonify }},"title":{{ m.title | jsonify }},"hue":{{ m.hue }},"url":"{{ m.url | relative_url }}"}{% unless forloop.last %},{% endunless %}{% endfor %}]
     };
     </script>

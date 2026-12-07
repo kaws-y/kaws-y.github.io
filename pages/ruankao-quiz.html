@@ -1,0 +1,49 @@
+---
+layout: default
+title: 软考题库
+nav: ruankao
+permalink: /ruankao/quiz/
+description: 系统架构设计师按章原创练习题：章节练习、随机组卷与错题本，即时判分并附解析，进度保存在本地浏览器。
+---
+{%- assign m = site.data.kg.modules | where: "id", "ruankao" | first -%}
+{%- assign qz_files = "" | split: "" -%}
+{%- if site.data.ruankao_quiz -%}{%- assign qz_files = site.data.ruankao_quiz | sort -%}{%- endif -%}
+<section class="kg-pagehead kg-pagehead--module kg-container" style="--hue:{{ m.hue }}">
+    <div class="kg-pagehead__art" aria-hidden="true"><i></i><i></i><i></i></div>
+    <nav class="kg-crumbs" aria-label="面包屑">
+        <a href="{{ '/' | relative_url }}">首页</a>
+        <a href="{{ m.url | relative_url }}">{{ m.title }}</a>
+        <span aria-current="page">题库</span>
+    </nav>
+    <p class="kg-kicker">Question Bank</p>
+    <h1 class="kg-h1">题库</h1>
+    <p class="kg-lead">依据 14 章知识库原创的选择题，按综合知识题型编写。选完即判分并给出解析，答错的题自动进入错题本，答对后移出。做题记录只保存在当前浏览器。</p>
+</section>
+
+<div class="kg-container" style="--hue:{{ m.hue }}">
+    {% include kg/rk-countdown.html compact=true %}
+    {% include kg/rk-tabs.html active="quiz" %}
+
+    <div class="kg-quiz" data-kg-quiz>
+        <noscript><div class="kg-empty"><strong>题库需要启用 JavaScript</strong><span>练习、判分与错题本都在浏览器本地运行。</span></div></noscript>
+        <section data-qz-view="setup" aria-label="选择练习方式"></section>
+        <section data-qz-view="run" aria-label="答题" hidden></section>
+        <section data-qz-view="result" aria-label="练习结果" hidden></section>
+    </div>
+</div>
+
+<script type="application/json" id="kg-quiz-data">
+{"chapters":[
+{%- for f in qz_files -%}
+{%- assign c = f[1] -%}
+{%- assign _doc = site.pages | where: "path", c.doc | first -%}
+{"n":{{ c.chapter }},"title":{{ c.title | jsonify }},"url":{% if _doc %}{{ _doc.url | relative_url | jsonify }}{% else %}""{% endif %},"qs":[
+{%- for q in c.questions -%}
+{"id":{{ q.id | jsonify }},"lv":{{ q.level | default: 1 }},"tags":{{ q.tags | default: "" | jsonify }},"q":{{ q.q | jsonify }},"o":{{ q.options | jsonify }},"a":{{ q.answer | jsonify }},"e":{{ q.explain | jsonify }}}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]}
+</script>
+<script defer src="{{ '/assets/kg/js/ruankao.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
+<script defer src="{{ '/assets/kg/js/quiz.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
